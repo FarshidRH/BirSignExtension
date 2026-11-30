@@ -22,6 +22,9 @@ namespace MapIdeaHub.BirSign.SharedKernel.Dtos
         public string PositionTitle { get; set; }
         public Guid DepartmentId { get; set; }
         public string DepartmentTitle { get; set; }
+        // Null means no explicit alternate workplace (or an older server).
+        public Guid? WorkDepartmentId { get; set; }
+        public string WorkDepartmentTitle { get; set; }
         public PositionType PositionType { get; set; }
         public int Row { get; set; }
         public DateTime? StartDate { get; set; }

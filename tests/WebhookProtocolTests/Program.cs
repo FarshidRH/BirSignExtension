@@ -57,6 +57,23 @@ var middleware = new WebhookMiddleware(
     Check(fromOldApi?.OrganizationType is null,
         "older API payload without organizationType stays distinguishable from Organization=0");
 }
+{
+    var options = new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+    var oldAppointment = System.Text.Json.JsonSerializer.Deserialize<UserPositionApiDto>(
+        """{"departmentId":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"}""", options);
+    Check(oldAppointment?.WorkDepartmentId is null, "legacy appointment has no explicit alternate workplace");
+    var updatedAppointment = NewRequest("""{"eventType":"UserPositionUpdated","userPosition":{"departmentId":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa","workDepartmentId":"bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb","workDepartmentTitle":"ICT","isActive":true}}""");
+    await middleware.InvokeAsync(updatedAppointment);
+    Check(lastEvent is UserPositionUpdatedEvent appointment &&
+          appointment.UserPosition.DepartmentId == Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa") &&
+          appointment.UserPosition.WorkDepartmentId == Guid.Parse("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb") &&
+          appointment.UserPosition.WorkDepartmentTitle == "ICT", "webhook preserves distinct organization and workplace");
+    var oldTree = System.Text.Json.JsonSerializer.Deserialize<DepartmentTreeApiDto>("{}", options);
+    Check(oldTree?.WorkDepartmentAssignments is null, "old server omits workplace projection");
+    var newTree = System.Text.Json.JsonSerializer.Deserialize<DepartmentTreeApiDto>(
+        """{"workDepartmentAssignments":[]}""", options);
+    Check(newTree?.WorkDepartmentAssignments?.Count == 0, "explicit empty workplace projection differs from unsupported server");
+}
 var fallback = 0;
 var fallbackMiddleware = new WebhookMiddleware(
     _ => { ++fallback; return Task.CompletedTask; },

@@ -12,3 +12,6 @@ The experimental webhook HMAC/signing code was removed **before official release
 - Verify: `dotnet run --project tests/WebhookProtocolTests/WebhookProtocolTests.csproj`; build `src/NetCoreExtension/NetCoreExtension.csproj` and `samples/MvcNetCore/MvcNetCore.csproj`.
 - Legacy .NET Framework build may require manually restored packages and full MSBuild WebApplication targets.
 - Wiki lives in a separate repository `https://github.com/FarshidRH/BirSignExtension.wiki.git` and should document the no-HMAC protocol without misleading migration instructions.
+
+## Alternate workplace
+Preserve the additive nullable WorkDepartmentId/WorkDepartmentTitle fields and separate nullable WorkDepartmentAssignments projection. Formal DepartmentId remains unchanged. Missing projection is not an authoritative empty list; never clear consumer data on older-server responses. Keep existing event discriminators and public constructors. See README for contract and compatibility semantics.
