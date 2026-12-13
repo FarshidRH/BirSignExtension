@@ -45,3 +45,7 @@ For an OIDC login to succeed, the signed-in account must hold a role for that So
 - Webhook delivery is separate from manual chart sync. New webhook POSTs are unsigned and require network-level sender restrictions and consumer `EventId` deduplication.
 
 No changes to already deployed BirSign-connected systems are necessary for these **sample-only development settings**.
+
+## مدیریت افزایشی نقش‌ها (SDK 6.1.0)
+
+متدهای AddRolesAsync و GetSoftwareRolesAsync در IdsService مشترک هر دو اکستنشن اضافه شده‌اند. برای ثبت نقش‌های جدید بدون حذف نقش‌های قبلی از AddRolesAsync استفاده کنید؛ SendRolesAsync همچنان همگام‌سازی کامل و بالقوه حذف‌کننده است. برای نمونه کد، Scope، صفحه‌بندی و مدیریت خطا، [راهنمای مدیریت نقش‌ها](https://github.com/FarshidRH/BirSignExtension/blob/main/docs/software-role-catalogue.md) و [Wiki](https://github.com/FarshidRH/BirSignExtension/wiki/Management-APIs) را بخوانید.

@@ -62,6 +62,12 @@ jobs:
       # not leave only the first two packages published.
       # ------------------------------------------------------------------
 
+      - name: Test role catalogue HTTP contracts
+        run: dotnet run --project tests/RoleCatalogueProtocolTests/RoleCatalogueProtocolTests.csproj -c Release
+
+      - name: Test webhook protocol regressions
+        run: dotnet run --project tests/WebhookProtocolTests/WebhookProtocolTests.csproj -c Release
+
       - name: Pack SharedKernel
         run: dotnet pack src/SharedKernel/SharedKernel.csproj -c Release --no-restore
 

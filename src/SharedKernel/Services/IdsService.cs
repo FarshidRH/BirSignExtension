@@ -1,9 +1,11 @@
 using MapIdeaHub.BirSign.SharedKernel.Dtos;
+using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace MapIdeaHub.BirSign.SharedKernel.Services
@@ -109,6 +111,73 @@ namespace MapIdeaHub.BirSign.SharedKernel.Services
 
             var response = await _httpClient.SendAsync(request);
             return await ReadApiResponseAsync(response);
+        }
+
+        /// <summary>Adds private role definitions without updating or removing existing roles or claims.</summary>
+        /// <remarks>Send 1–100 roles with stable, distinct SourcePrimaryKey values. Existing keys are returned unchanged.</remarks>
+        public Task<ApiReponse<AddSoftwareRolesResult>> AddRolesAsync(
+            AddSoftwareRolesRequest request, CancellationToken cancellationToken = default)
+        {
+            if (request == null) throw new ArgumentNullException(nameof(request));
+            return SendRoleCatalogueRequestAsync<AddSoftwareRolesResult>(
+                HttpMethod.Post, "AddRoles", JsonSerializer.Serialize(request), cancellationToken);
+        }
+
+        /// <summary>Reads the calling software's role catalogue (25 entries per page, search by name or source key).</summary>
+        public Task<ApiReponse<SoftwareRolesPage>> GetSoftwareRolesAsync(
+            int page = 1, string search = null, CancellationToken cancellationToken = default)
+        {
+            var query = "GetSoftwareRoles?page=" + page.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            if (!string.IsNullOrWhiteSpace(search))
+                query += "&search=" + Uri.EscapeDataString(search.Trim());
+
+            return SendRoleCatalogueRequestAsync<SoftwareRolesPage>(
+                HttpMethod.Get, query, null, cancellationToken);
+        }
+
+        private async Task<ApiReponse<T>> SendRoleCatalogueRequestAsync<T>(
+            HttpMethod method, string action, string json, CancellationToken cancellationToken)
+            where T : class
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var token = await GetAccessTokenCoreAsync("send_roles_to_ids_scope", cancellationToken);
+            using (var request = new HttpRequestMessage(method, $"{_birSignApiUri.TrimEnd('/')}/Api/ManageRolesApi/{action}"))
+            {
+                if (json != null)
+                    request.Content = new StringContent(json, Encoding.UTF8, "application/json");
+
+                request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+                using (var response = await _httpClient.SendAsync(request, cancellationToken))
+                {
+                    var content = await response.Content.ReadAsStringAsync();
+                    cancellationToken.ThrowIfCancellationRequested();
+                    ApiReponse<T> envelope = null;
+                    try
+                    {
+                        if (!string.IsNullOrWhiteSpace(content))
+                            envelope = JsonSerializer.Deserialize<ApiReponse<T>>(content, JsonOptions);
+                    }
+                    catch (JsonException)
+                    {
+                        // Typed endpoints must not treat malformed or non-envelope JSON as success.
+                    }
+
+                    if (!response.IsSuccessStatusCode)
+                        return new ApiReponse<T> { IsSuccess = false, Error =
+                            !string.IsNullOrWhiteSpace(envelope?.Error)
+                                ? $"{(int)response.StatusCode}: {envelope.Error}"
+                                : DescribeFailure(response, content) };
+
+                    if (envelope != null && !envelope.IsSuccess)
+                        return envelope;
+
+                    if (envelope?.Data == null || !string.IsNullOrWhiteSpace(envelope.Error))
+                        return new ApiReponse<T> { IsSuccess = false, Error =
+                            envelope?.Error ?? "Invalid BirSign role catalogue response." };
+
+                    return envelope;
+                }
+            }
         }
 
         private static readonly JsonSerializerOptions JsonOptions = new JsonSerializerOptions
@@ -402,27 +471,31 @@ namespace MapIdeaHub.BirSign.SharedKernel.Services
         /// or a scope that does not exist on that BirSign at all, comes back as a plain 400 that a
         /// caller would otherwise log as "BirSign could not be reached".
         /// </remarks>
-        public async Task<string> GetAccessTokenAsync(string scope)
+        public Task<string> GetAccessTokenAsync(string scope) =>
+            GetAccessTokenCoreAsync(scope, CancellationToken.None);
+
+        private async Task<string> GetAccessTokenCoreAsync(string scope, CancellationToken cancellationToken)
         {
-            var parameters = new FormUrlEncodedContent(new List<KeyValuePair<string, string>>
+            using (var parameters = new FormUrlEncodedContent(new List<KeyValuePair<string, string>>
             {
-                new KeyValuePair<string, string>("client_id", _clientId ),
+                new KeyValuePair<string, string>("client_id", _clientId),
                 new KeyValuePair<string, string>("client_secret", _clientSecret),
                 new KeyValuePair<string, string>("grant_type", "client_credentials"),
                 new KeyValuePair<string, string>("scope", scope)
-            });
-
-            var requestUri = $"{_authorityUri.TrimEnd('/')}/connect/token";
-            var response = await _httpClient.PostAsync(requestUri, parameters);
-
-            var body = await response.Content.ReadAsStringAsync();
-            if (!response.IsSuccessStatusCode)
+            }))
             {
-                throw new HttpRequestException(
-                    $"The token endpoint refused scope '{scope}': {DescribeTokenError(response, body)}");
-            }
+                var requestUri = $"{_authorityUri.TrimEnd('/')}/connect/token";
+                using (var response = await _httpClient.PostAsync(requestUri, parameters, cancellationToken))
+                {
+                    var body = await response.Content.ReadAsStringAsync();
+                    cancellationToken.ThrowIfCancellationRequested();
+                    if (!response.IsSuccessStatusCode)
+                        throw new HttpRequestException(
+                            $"The token endpoint refused scope '{scope}': {DescribeTokenError(response, body)}");
 
-            return JsonNode.Parse(body)["access_token"].ToString();
+                    return JsonNode.Parse(body)["access_token"].ToString();
+                }
+            }
         }
 
         /// <summary>Reads the error out of a refused token response, per RFC 6749 section 5.2.</summary>

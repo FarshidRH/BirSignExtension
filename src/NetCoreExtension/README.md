@@ -31,3 +31,7 @@ The package then adds nothing but the OpenID Connect handler. Completing the sig
 the external cookie, resolving the local user, calling `SignInManager.SignInAsync` — and
 invalidating a session on back-channel logout become the application's job, which is what it
 wants anyway: its own user table stays the anchor for its foreign keys and its own roles.
+
+## مدیریت افزایشی نقش‌ها (SDK 6.1.0)
+
+متدهای AddRolesAsync و GetSoftwareRolesAsync در IdsService مشترک هر دو اکستنشن اضافه شده‌اند. برای ثبت نقش‌های جدید بدون حذف نقش‌های قبلی از AddRolesAsync استفاده کنید؛ SendRolesAsync همچنان همگام‌سازی کامل و بالقوه حذف‌کننده است. برای نمونه کد، Scope، صفحه‌بندی و مدیریت خطا، [راهنمای مدیریت نقش‌ها](https://github.com/FarshidRH/BirSignExtension/blob/main/docs/software-role-catalogue.md) و [Wiki](https://github.com/FarshidRH/BirSignExtension/wiki/Management-APIs) را بخوانید.

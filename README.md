@@ -72,3 +72,7 @@ These DTO additions are compatible with older JSON payloads. Actual server avail
 
 ### Compatibility verification
 The final local WebhookProtocolTests run (2026-11-30) passed all 20 checks, including old JSON payloads, optional workplace fields, absent versus empty hosted projection, unchanged constructor signatures and EventId handling. Run `dotnet run --project tests/WebhookProtocolTests/WebhookProtocolTests.csproj` before publishing. The server migration and software opt-in are required for workplace-specific routing; the extension does not alter existing consumer authorization.
+
+## مدیریت افزایشی نقش‌ها (SDK 6.1.0)
+
+متدهای AddRolesAsync و GetSoftwareRolesAsync در IdsService مشترک هر دو اکستنشن اضافه شده‌اند. برای ثبت نقش‌های جدید بدون حذف نقش‌های قبلی از AddRolesAsync استفاده کنید؛ SendRolesAsync همچنان همگام‌سازی کامل و بالقوه حذف‌کننده است. برای نمونه کد، Scope، صفحه‌بندی و مدیریت خطا، [راهنمای مدیریت نقش‌ها](docs/software-role-catalogue.md) و [Wiki](https://github.com/FarshidRH/BirSignExtension/wiki/Management-APIs) را بخوانید.
