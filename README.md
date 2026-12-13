@@ -71,8 +71,12 @@ DepartmentTreeApiDto.WorkDepartmentAssignments is a separate optional projection
 These DTO additions are compatible with older JSON payloads. Actual server availability and opt-in routing depend on the BirSign server release; this SDK change alone does not enable them.
 
 ### Compatibility verification
-The final local WebhookProtocolTests run (2026-11-30) passed all 20 checks, including old JSON payloads, optional workplace fields, absent versus empty hosted projection, unchanged constructor signatures and EventId handling. Run `dotnet run --project tests/WebhookProtocolTests/WebhookProtocolTests.csproj` before publishing. The server migration and software opt-in are required for workplace-specific routing; the extension does not alter existing consumer authorization.
+The final local WebhookProtocolTests run (2026-11-30) passed all 20 checks, including old JSON payloads, optional workplace fields, absent versus empty hosted projection, unchanged constructor signatures and EventId handling. Run `dotnet run --project tests/WebhookProtocolTests/WebhookProtocolTests.csproj -f net11.0` before publishing. The server migration and software opt-in are required for workplace-specific routing; the extension does not alter existing consumer authorization.
 
 ## مدیریت افزایشی نقش‌ها (SDK 6.1.0)
 
 متدهای AddRolesAsync و GetSoftwareRolesAsync در IdsService مشترک هر دو اکستنشن اضافه شده‌اند. برای ثبت نقش‌های جدید بدون حذف نقش‌های قبلی از AddRolesAsync استفاده کنید؛ SendRolesAsync همچنان همگام‌سازی کامل و بالقوه حذف‌کننده است. برای نمونه کد، Scope، صفحه‌بندی و مدیریت خطا، [راهنمای مدیریت نقش‌ها](docs/software-role-catalogue.md) و [Wiki](https://github.com/FarshidRH/BirSignExtension/wiki/Management-APIs) را بخوانید.
+
+## پشتیبانی از .NET 11 و به‌روزرسانی امنیتی (6.1.0)
+
+پکیج NetCoreExtension برای net8.0، net9.0، net10.0 و net11.0 خروجی اختصاصی دارد. .NET Framework 4.8 و SharedKernel مبتنی بر netstandard2.0 بدون تغییر Target Framework باقی مانده‌اند. برای ساخت تمام Targetها از SDK 11 استفاده کنید؛ برای اجرای تست‌ها Runtimeهای 10 و 11 لازم‌اند. نسخه 6.1.0 وابستگی‌های System.Text.Json، Microsoft.Bcl.Cryptography و System.Security.Cryptography.Pkcs را به نسخه‌های اصلاح‌شده ارتقا می‌دهد. Runtime میزبان برنامه را نیز با آخرین وصله امنیتی به‌روز نگه دارید؛ ارتقای NuGet جایگزین ارتقای Runtime نیست.

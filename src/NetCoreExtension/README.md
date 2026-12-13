@@ -5,6 +5,7 @@
 - .NET 8 (LTS)
 - .NET 9
 - .NET 10 (LTS)
+- .NET 11 (STS)
 
 Pushed Authorization Requests (PAR) are used on every target. On .NET 9 and later this is the
 built-in ASP.NET Core support; on .NET 8 the package supplies an equivalent implementation, so
