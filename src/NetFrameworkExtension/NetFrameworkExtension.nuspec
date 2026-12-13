@@ -61,7 +61,8 @@
 				<!-- ParHelper builds the pushed authorization request with JObject; the
 				     webhook middleware deserializes events with System.Text.Json. -->
 				<dependency id="Newtonsoft.Json" version="13.0.4" />
-				<dependency id="System.Text.Json" version="10.0.11" />
+				<dependency id="System.Text.Json" version="10.0.16" />
+                <dependency id="Microsoft.Bcl.Cryptography" version="10.0.16" />
 			</group>
 		</dependencies>
 	</metadata>

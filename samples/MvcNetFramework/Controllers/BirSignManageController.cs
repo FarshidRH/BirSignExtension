@@ -1,4 +1,4 @@
-﻿using MapIdeaHub.BirSign.SharedKernel.Dtos;
+using MapIdeaHub.BirSign.SharedKernel.Dtos;
 using MapIdeaHub.BirSign.SharedKernel.Services;
 using Microsoft.AspNet.Identity.Owin;
 using System;
@@ -88,6 +88,34 @@ namespace MvcNetFramework.Controllers
             };
 
             var result = await _idsService.SendRolesAsync(new RoleRequest { Roles = roles, Claims = claims });
+            return Json(result, JsonRequestBehavior.AllowGet);
+        }
+
+        // Register only one new local role. Use an authenticated admin POST with antiforgery.
+        [Authorize(Roles = "Admin")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<ActionResult> AddRole(string id)
+        {
+            var role = await RoleManager.Roles.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id);
+            if (role == null)
+                return HttpNotFound();
+
+            var result = await _idsService.AddRolesAsync(new AddSoftwareRolesRequest
+            {
+                Roles = new List<NewSoftwareRole>
+                {
+                    new NewSoftwareRole { SourcePrimaryKey = role.Id, Name = role.Name }
+                }
+            });
+            return Json(result);
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpGet]
+        public async Task<ActionResult> GetSoftwareRoles(int page = 1, string search = null)
+        {
+            var result = await _idsService.GetSoftwareRolesAsync(page, search);
             return Json(result, JsonRequestBehavior.AllowGet);
         }
 
