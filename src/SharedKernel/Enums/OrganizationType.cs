@@ -6,6 +6,7 @@ namespace MapIdeaHub.BirSign.SharedKernel.Enums
         Organization = 0,
         Deputy = 1,
         Department = 2,
-        Section = 3
+        Section = 3,
+        Management = 4
     }
 }

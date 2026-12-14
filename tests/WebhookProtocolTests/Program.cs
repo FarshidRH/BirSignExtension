@@ -51,6 +51,11 @@ var middleware = new WebhookMiddleware(
           "department webhook deserializes typed organization enum");
 }
 {
+    var managementWebhook = NewRequest("""{"eventType":"DepartmentUpdated","department":{"id":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa","title":"Management","organizationType":4}}""");
+    await middleware.InvokeAsync(managementWebhook);
+    Check(lastEvent is DepartmentUpdatedEvent management && management.Department.OrganizationType == MapIdeaHub.BirSign.SharedKernel.Enums.OrganizationType.Management, "management webhook preserves value 4");
+    var managementApi = System.Text.Json.JsonSerializer.Deserialize<DepartmentApiDto>("""{"organizationType":4}""", new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+    Check(managementApi?.OrganizationType == MapIdeaHub.BirSign.SharedKernel.Enums.OrganizationType.Management, "management API preserves value 4");
     var fromOldApi = System.Text.Json.JsonSerializer.Deserialize<DepartmentApiDto>(
         """{"id":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa","title":"Legacy"}""",
         new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
