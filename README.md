@@ -53,7 +53,7 @@
 
 DepartmentApiDto.OrganizationType is nullable
 MapIdeaHub.BirSign.SharedKernel.Enums.OrganizationType? with numeric wire values:
-Organization=0, Deputy=1, Department=2, Section=3.
+Organization=0, Deputy=1, Department=2, Section=3, Management=4 (added in 6.1.1).
 The API response, nested Children, DepartmentCreated and
 DepartmentUpdated webhooks now carry the field after the BirSign server
 is upgraded. Older extension versions ignore this new JSON property.
@@ -61,7 +61,7 @@ Updated extensions running against an older server see null (not 0):
 do not silently interpret missing values as Organization.
 
 Both ASP.NET Core and .NET Framework consumers use the same SharedKernel
-DTO; upgrade SharedKernel and your applicable extension package to 6.0.3.
+DTO; upgrade SharedKernel and your applicable extension package to 6.1.1 for Management support.
 ## Appointment workplace (additive Chart contract)
 
 An appointment's DepartmentId and PositionId continue to define formal organizational membership and authorization. WorkDepartmentId (nullable Guid) and WorkDepartmentTitle are optional, descriptive alternate workplace fields. Null means no explicit alternate location, or a legacy server. The effective workplace for an appointment with no explicit alternative is DepartmentId. Never infer a new formal position, role, claim, reporting relationship or device authorization solely from these fields.
